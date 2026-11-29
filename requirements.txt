@@ -1,5 +1,14 @@
 langchain
+langchain-core
 langgraph
 langsmith
-langchain_groq
-langchain_community
+langchain-groq
+langchain-community
+langchain-text-splitters
+langchain-chroma
+chromadb>=1.5.2
+sentence-transformers
+# langchain-community
+Unstructured[pdf]
+huggingface
+gradio>=5.0
