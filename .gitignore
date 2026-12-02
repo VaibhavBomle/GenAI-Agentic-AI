@@ -223,3 +223,4 @@ __marimo__/
 .streamlit/secrets.toml
 /RAG/vector_db/
 /RAG/vector_db_human_body_systems
+/RAG/chunkTypeWithExample/YourLifeForever
