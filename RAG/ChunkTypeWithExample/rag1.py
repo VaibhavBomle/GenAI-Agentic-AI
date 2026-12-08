@@ -11,7 +11,7 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from langchain_groq import ChatGroq
-from langchain_text_splitters import CharacterTextSplitter
+from langchain_text_splitters import CharacterTextSplitter,RecursiveCharacterTextSplitter
 
 DEFAULT_QUERY = "Can you summarize this book?"
 PDF_PATH = Path(__file__).with_name("YourLifeForever.pdf")
@@ -22,21 +22,38 @@ PERSIST_DIRECTORY = Path(__file__).with_name("YourLifeForever")
 def split_pdf(pdf_path: Path) -> list[Document]:
     documents = UnstructuredPDFLoader(str(pdf_path)).load()
 
-   # Fixed Size Chunking with 400-character overlap.
-    splitter = CharacterTextSplitter(
-    separator="",
-    chunk_size=2000,
-    chunk_overlap=1000,
-    strip_whitespace=False,
-)
+# 1. Fixed Size Chunking with 400-character overlap.
+#     splitter = CharacterTextSplitter(
+#     separator="",
+#     chunk_size=2000,
+#     chunk_overlap=1000,
+#     strip_whitespace=False,
+# )
 
-# Fixed Size Chunking without overlap.
+# 2. Fixed Size Chunking without overlap.
 #     splitter = CharacterTextSplitter(
 #     separator="",
 #     chunk_size=2000,
 #     chunk_overlap=0,
 #     strip_whitespace=False,
 # )
+
+# 3. Sentence-Based Chunking.
+# Splits text at sentence boundaries.
+#     splitter = RecursiveCharacterTextSplitter(
+#     separators=[". ", "? ", "! ", "\n"],
+#     chunk_size=2000,
+#     chunk_overlap=0,
+#     keep_separator="end",
+#    )
+
+# 4. Paragraph-Based Chunking.
+# Splits text at paragraph boundaries.
+    splitter = RecursiveCharacterTextSplitter(
+    separators=["\n\n", "\n", " "],
+    chunk_size=2000,
+    chunk_overlap=0,
+   )
 
     return splitter.split_documents(documents)
 
