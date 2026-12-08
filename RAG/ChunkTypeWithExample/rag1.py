@@ -80,7 +80,7 @@ def create_qa_chain(retriever: BaseRetriever) -> RetrievalQA:
 
     llm = ChatGroq(
         model="qwen/qwen3.8-27b",
-        temperature=1,
+        temperature=0.5, # play with temperature for more creative or deterministic responses
     )
 
     return RetrievalQA.from_chain_type(
@@ -172,8 +172,8 @@ def main() -> None:
 
     gr.ChatInterface(
         fn=pipeline.answer,
-        title="Human Body Systems - RAG Chat",
-        description="Ask questions about the local human body systems PDF.",
+        title="Your Life forever - RAG Chat",
+        description="Ask questions about Your Life forever PDF.",
         examples=[DEFAULT_QUERY],
     ).launch()
 
