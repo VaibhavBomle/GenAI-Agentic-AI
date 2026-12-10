@@ -12,3 +12,6 @@ sentence-transformers
 Unstructured[pdf]
 huggingface
 gradio>=5.0
+google-generativeai
+streamlit
+langchain-experimental

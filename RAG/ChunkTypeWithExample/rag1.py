@@ -12,11 +12,69 @@ from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from langchain_groq import ChatGroq
 from langchain_text_splitters import CharacterTextSplitter,RecursiveCharacterTextSplitter
+from langchain_experimental.text_splitter import SemanticChunker
 
 DEFAULT_QUERY = "Can you summarize this book?"
 PDF_PATH = Path(__file__).with_name("YourLifeForever.pdf")
 PERSIST_DIRECTORY = Path(__file__).with_name("YourLifeForever")
 
+
+# SECTION BASED CHUNKING
+
+EMBEDDING = HuggingFaceEmbeddings()
+
+
+def section_based_chunking(pdf_path: Path) -> list[Document]:
+    documents = UnstructuredPDFLoader(str(pdf_path)).load()
+
+   # Extract PDF elements with their document categories.
+    loader = UnstructuredPDFLoader(str(pdf_path), mode="elements")
+
+    elements = loader.load()
+
+    sections = []
+    current_title = 'Introduction'
+    current_content = []
+
+    for element in elements:
+        content = element.page_content.strip()
+        category = element.metadata.get("category","")
+
+        if not content:
+            continue
+
+        # Detect section headings
+        if category == "Title":
+            if current_content:
+                sections.append(
+                    Document(
+                        page_content="\n".join(current_content),
+                        metadata={"section": current_title},
+                    )
+                )
+
+            current_title = content
+            current_content = [content]
+        else:
+            current_content.append(content)
+
+
+        # Store the final section.
+        if current_content:
+            sections.append(
+                Document(
+                    page_content="\n".join(current_content),
+                    metadata={"section": current_title},
+                )
+            )
+        # split large sections while retaining section metadata.
+        splitter = RecursiveCharacterTextSplitter(
+            separators=["\n\n", "\n", " "],
+            chunk_size=2000,
+            chunk_overlap=0,
+        )
+
+    return splitter.split_documents(documents)
 
 # Split PDF into fixed-size chunks with 400-character overlap.
 def split_pdf(pdf_path: Path) -> list[Document]:
@@ -49,24 +107,35 @@ def split_pdf(pdf_path: Path) -> list[Document]:
 
 # 4. Paragraph-Based Chunking.
 # Splits text at paragraph boundaries.
-    splitter = RecursiveCharacterTextSplitter(
-    separators=["\n\n", "\n", " "],
-    chunk_size=2000,
-    chunk_overlap=0,
-   )
+#     splitter = RecursiveCharacterTextSplitter(
+#     separators=["\n\n", "\n", " "],
+#     chunk_size=2000,
+#     chunk_overlap=0,
+#    )
+
+# 5. section -Based Chunking.
+#   return section_based_chunking(pdf_path)
+
+# 6. Semantic Based chunking
+    splitter = SemanticChunker(
+        EMBEDDING,
+        breakpoint_threshold_type="percentile",
+    )
 
     return splitter.split_documents(documents)
+
+
 
 
 def create_vector_store(
     documents: list[Document], persist_directory: Path
 ) -> Chroma:
     # Convert text chunks to embeddings and persist them in Chroma.
-    embeddings = HuggingFaceEmbeddings()
+    #embeddings = HuggingFaceEmbeddings()
 
     return Chroma.from_documents(
         documents=documents,
-        embedding=embeddings,
+        embedding=EMBEDDING,
         persist_directory=str(persist_directory),
     )
 
