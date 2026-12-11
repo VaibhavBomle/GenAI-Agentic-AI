@@ -8,10 +8,15 @@ langchain-text-splitters
 langchain-chroma
 chromadb>=1.5.2
 sentence-transformers
-# langchain-community
+langchain-community
 Unstructured[pdf]
 huggingface
 gradio>=5.0
 google-generativeai
 streamlit
 langchain-experimental
+torch
+diffusers
+transformers
+accelerate
+safetensors
