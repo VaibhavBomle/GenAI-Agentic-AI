@@ -20,3 +20,4 @@ diffusers
 transformers
 accelerate
 safetensors
+tiktoken

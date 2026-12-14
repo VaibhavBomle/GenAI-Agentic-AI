@@ -13,6 +13,8 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_groq import ChatGroq
 from langchain_text_splitters import CharacterTextSplitter,RecursiveCharacterTextSplitter
 from langchain_experimental.text_splitter import SemanticChunker
+from transformers import AutoTokenizer
+from langchain_text_splitters import TokenTextSplitter
 
 DEFAULT_QUERY = "Can you summarize this book?"
 PDF_PATH = Path(__file__).with_name("YourLifeForever.pdf")
@@ -117,9 +119,47 @@ def split_pdf(pdf_path: Path) -> list[Document]:
 #   return section_based_chunking(pdf_path)
 
 # 6. Semantic Based chunking
-    splitter = SemanticChunker(
-        EMBEDDING,
-        breakpoint_threshold_type="percentile",
+    # splitter = SemanticChunker(
+    #     EMBEDDING,
+    #     breakpoint_threshold_type="percentile",
+    # )
+
+# 7. Recursive Character Chunking.
+# Recursively splits text using a hierarchy of separators.
+# First attempts paragraph boundaries, then line breaks,
+# then sentence/word boundaries, and finally characters.
+
+    # splitter = RecursiveCharacterTextSplitter(
+    # separators=["\n\n", "\n", ". ", " ", ""],
+    # chunk_size=2000,
+    # chunk_overlap=200,
+    # keep_separator=True,
+    # )
+
+
+# 8. Token-Based Chunking.
+# a.
+# Splits documents based on token count instead of character count.
+# Useful for controlling LLM context-window usage.
+
+    # splitter = TokenTextSplitter(
+    # encoding_name="cl100k_base",
+    # chunk_size=500,
+    # chunk_overlap=100,
+    # )
+
+# b.
+# Token-Based Chunking using Qwen tokenizer.
+# Measures chunk size in Qwen tokens instead of characters.
+
+    tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-8B")
+    splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=100,
+    length_function=lambda text: len(
+        tokenizer.encode(text, add_special_tokens=False)
+     ),
+    separators=["\n\n", "\n", ". ", " ", ""],
     )
 
     return splitter.split_documents(documents)
