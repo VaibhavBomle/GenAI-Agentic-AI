@@ -3,6 +3,7 @@ langchain-core
 langgraph
 langsmith
 langchain-groq
+langchain-openai
 langchain-community
 langchain-text-splitters
 langchain-chroma
@@ -21,3 +22,7 @@ transformers
 accelerate
 safetensors
 tiktoken
+openai
+watermark
+tabulate
+pandas
