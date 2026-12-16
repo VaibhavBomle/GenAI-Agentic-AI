@@ -26,3 +26,5 @@ openai
 watermark
 tabulate
 pandas
+smolagents[toolkit]
+litellm

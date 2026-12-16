@@ -78,6 +78,40 @@ def section_based_chunking(pdf_path: Path) -> list[Document]:
 
     return splitter.split_documents(documents)
 
+# 10. Document Structure-Based Chunking.
+# Preserves document elements such as titles, headings,
+# paragraphs and tables as individual chunks.
+
+def document_structure_chunking(pdf_path: Path,) ->list[Document]:
+    loader = UnstructuredPDFLoader(
+        str(pdf_path),
+        mode="elements",
+    )
+
+    elements = loader.load()
+
+    structured_chunks = []
+    for element in elements:
+        content = element.page_content.strip()
+        if not content:
+            continue
+        category = element.metadata.get(
+            "category",
+            "Unknown",
+        )
+
+        structured_chunks.append(
+            Document(
+                page_content=content,
+                medadata={
+                    **element.metadata,
+                    "element_type": category,
+                },
+            )
+        )
+    return structured_chunks
+
+
 # Split PDF into fixed-size chunks with 400-character overlap.
 def split_pdf(pdf_path: Path) -> list[Document]:
     documents = UnstructuredPDFLoader(str(pdf_path)).load()
@@ -152,17 +186,36 @@ def split_pdf(pdf_path: Path) -> list[Document]:
 # Token-Based Chunking using Qwen tokenizer.
 # Measures chunk size in Qwen tokens instead of characters.
 
-    tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-8B")
-    splitter = RecursiveCharacterTextSplitter(
-    chunk_size=500,
-    chunk_overlap=100,
-    length_function=lambda text: len(
-        tokenizer.encode(text, add_special_tokens=False)
-     ),
-    separators=["\n\n", "\n", ". ", " ", ""],
-    )
+    # tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-8B")
+    # splitter = RecursiveCharacterTextSplitter(
+    # chunk_size=500,
+    # chunk_overlap=100,
+    # length_function=lambda text: len(
+    #     tokenizer.encode(text, add_special_tokens=False)
+    #  ),
+    # separators=["\n\n", "\n", ". ", " ", ""],
+    # )
 
-    return splitter.split_documents(documents)
+#9. Charcter Based chunking
+# Splits text into chunks based on a fixed character count.
+# Does not consider sentence or paragraph boundaries.
+
+    # splitter = CharacterTextSplitter(
+    # separator="",
+    # chunk_size=2000,
+    # chunk_overlap=0,
+    # strip_whitespace=False,
+    # )
+
+
+# 10.Document Structure chunking 
+    #return document_structure_chunking(pdf_path)
+# 11.Sliding Window Chunking 
+# 12. Hierarchical Chunking 
+# 13. Medadata-aware Chunking 
+# 14. Agentic/Dynamic Chunking 
+
+    #return splitter.split_documents(documents)
 
 
 
