@@ -28,3 +28,4 @@ tabulate
 pandas
 smolagents[toolkit]
 litellm
+google-adk
