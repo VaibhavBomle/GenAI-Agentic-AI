@@ -111,6 +111,106 @@ def document_structure_chunking(pdf_path: Path,) ->list[Document]:
         )
     return structured_chunks
 
+# 11. Sliding Window Chunking.
+# Creates fixed-size windows that move forward by a defined step size.
+
+def sliding_window_chunking(
+        documents: list[Document],
+)-> list[Document]:
+    chunks = []
+    window_size = 2000
+    step_size = 1000
+
+    for document in documents:
+        text = document.page_content
+        for start in range(0,len(text),step_size):
+            chunk_text = text[start:start + window_size]
+            if chunk_text.strip():
+                chunks.append(
+                    Document(
+                        page_content=chunk_text,
+                        metadata=document.metadata.copy(),
+                    )
+                )
+    return chunks
+
+
+# 12. Hierarchical Chunking.
+# Creates parent chunks and smaller child chunks.
+# Child chunks retain the parent ID for parent-child retrieval.
+
+import uuid
+
+def hierarchical_chunking(
+    documents: list[Document],
+) -> tuple[list[Document], list[Document]]:
+
+    parent_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=2000,
+        chunk_overlap=200,
+    )
+
+    child_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=50,
+    )
+
+    parent_chunks = parent_splitter.split_documents(documents)
+
+    child_chunks = []
+
+    for parent in parent_chunks:
+
+        parent_id = str(uuid.uuid4())
+
+        parent.metadata["parent_id"] = parent_id
+
+        children = child_splitter.split_documents([parent])
+
+        for child in children:
+            child.metadata["parent_id"] = parent_id
+            child_chunks.append(child)
+
+    return parent_chunks, child_chunks
+
+
+# 13. Metadata-aware Chunking.
+# Preserves existing document metadata and adds useful
+# metadata to every generated chunk.
+
+def metadata_aware_chunking(
+    documents: list[Document]
+) -> list[Document]:
+
+    splitter = RecursiveCharacterTextSplitter(
+        separators=["\n\n", "\n", ". ", " ", ""],
+        chunk_size=2000,
+        chunk_overlap=200,
+        add_start_index=True
+    )
+
+    # Split documents while preserving existing metadata.
+    chunks = splitter.split_documents(documents)
+
+    # Add additional metadata to each chunk.
+    for index, chunk in enumerate(chunks):
+
+        chunk.metadata["chunk_id"] = index
+        chunk.metadata["source_type"] = "PDF"
+        chunk.metadata["chunk_length"] = len(chunk.page_content)
+
+        # Preserve existing section metadata if available.
+        chunk.metadata["section"] = chunk.metadata.get(
+            "section",
+            "General"
+        )
+
+    return chunks
+
+
+
+
+
 
 # Split PDF into fixed-size chunks with 400-character overlap.
 def split_pdf(pdf_path: Path) -> list[Document]:
@@ -211,8 +311,14 @@ def split_pdf(pdf_path: Path) -> list[Document]:
 # 10.Document Structure chunking 
     #return document_structure_chunking(pdf_path)
 # 11.Sliding Window Chunking 
+    # return sliding_window_chunking(documents)
 # 12. Hierarchical Chunking 
+# 12. Hierarchical Chunking.
+#    parent_chunks, child_chunks = hierarchical_chunking(documents)
+#    return child_chunks
 # 13. Medadata-aware Chunking 
+    return metadata_aware_chunking(documents)
+
 # 14. Agentic/Dynamic Chunking 
 
     #return splitter.split_documents(documents)
